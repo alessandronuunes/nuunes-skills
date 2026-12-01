@@ -9,7 +9,7 @@
         {
             "name": "nuunes",
             "source": "./",
-            "description": "Skills reutilizáveis do dia a dia: escrita em PT-BR com voz humana e eval objetivo, debug de front-end no Chrome até a causa raiz, review de PR feita com IA e entrega de bug ou feature com TDD, revisão cega e merge.",
+            "description": "Skills reutilizáveis do dia a dia: escrita em PT-BR com voz humana e eval objetivo, debug de front-end no Chrome até a causa raiz, review de PR feita com IA e entrega de bug ou feature com TDD, revisão cega e merge, e faxina da memória do projeto.",
             "category": "productivity",
             "keywords": [
                 "escrita",
@@ -22,7 +22,10 @@
                 "pull-request",
                 "delivery",
                 "tdd",
-                "blind-review"
+                "blind-review",
+                "memory",
+                "hooks",
+                "cost"
             ]
         }
     ]
