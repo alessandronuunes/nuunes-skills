@@ -119,4 +119,6 @@ The job is finished when every task of it is merged, ready (the merge is the own
 
 Below it, one line per task: its PR (the batch's), `MERGED`, `READY` or `BLOCKED`, and for a blocked one the finding or gate that stopped it and what it needs. Then what was not verified by a machine, with the risk of each item.
 
+Then run `scripts/job-cost.sh <session-id> --since <start of the job>` (the session's transcript; `--json` for data) and put its total in USD, the cost per model and the number of cold resumes with their rewritten tokens in the report. A cold resume is a call that paid for the context again because the cache had expired; it is the number that decides between resuming an agent and starting another.
+
 Then send the owner a short summary in Portuguese: what was merged, CI result, what the bot and reviewers found, what was not verified, and only the decisions that are really theirs (a blocker, a tag, a release).

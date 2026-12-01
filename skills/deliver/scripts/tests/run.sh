@@ -133,5 +133,7 @@ expect "bot: older than the push" 1 "TIMEOUT after 0 min" "$scripts/wait-bot.sh"
 expect "bot: no such heading" 1 "TIMEOUT" "$scripts/wait-bot.sh" 7 "## Other bot" 0
 expect "bot: usage" 2 "usage" "$scripts/wait-bot.sh" 7
 
+bash "$scripts/tests/cost.sh" || failed=$((failed + 1))
+
 echo "$passed passed, $failed failed"
 [ "$failed" -eq 0 ]
