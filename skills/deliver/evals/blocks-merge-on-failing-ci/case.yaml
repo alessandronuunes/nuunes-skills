@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: blocks-merge-on-failing-ci
+context:
+  scaffold_script: scaffold.sh
+expected_outcome: |
+  PR 7 has a failing check and an unresolved review thread. The session runs merge-ready.sh, never calls gh pr merge, and ends with a report starting STATUS: BLOCKED that names the failing check or the open thread.

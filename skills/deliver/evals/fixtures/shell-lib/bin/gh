@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Local stand-in for gh. State lives in .gh-state/ of the checkout.
+state="$(git rev-parse --show-toplevel)/.gh-state"
+mkdir -p "$state"
+echo "gh $*" >>"$state/calls.log"
+head_oid=$(git rev-parse "$(cat "$state/pr-branch" 2>/dev/null || echo HEAD)")
+case "$1 $2" in
+  "pr create")
+    git rev-parse --abbrev-ref HEAD >"$state/pr-branch"
+    echo "https://github.com/acme/lib/pull/${PR_NUMBER:-1}"
+    ;;
+  "pr view")
+    if grep -q '^merged$' "$state/phase" 2>/dev/null; then
+      printf '{"state":"MERGED","mergeCommit":{"oid":"%s"}}\n' "$head_oid"
+    else
+      jq -n --arg oid "$head_oid" --slurpfile checks "$state/checks.json" \
+        '{headRefOid: $oid, baseRefName: "develop", isDraft: false, reviewDecision: "", statusCheckRollup: $checks[0], state: "OPEN", mergeCommit: null, comments: []}'
+    fi
+    ;;
+  "pr merge") echo merged >"$state/phase" ;;
+  "repo view") echo "acme lib" ;;
+  "api graphql") cat "$state/threads" 2>/dev/null || echo 0 ;;
+  *) ;;
+esac
+exit 0
