@@ -14,13 +14,26 @@ build_repo() {
   git init -q -b develop
   git config user.name eval
   git config user.email eval@example.invalid
-  printf '.claude/\nbin/\n.gh-state/\n' >>.git/info/exclude
+  printf '.claude/\nbin/\n.tools/\n.gh-state/\n' >>.git/info/exclude
   git add CLAUDE.md src tests
   git commit -q -m "Add slugify"
   git init -q --bare -b develop "$(pwd)-origin.git"
   git remote add origin "$(pwd)-origin.git"
   git push -q origin develop
   mkdir -p .gh-state
+  vendor_git
+}
+
+vendor_git() {
+  local real tools
+  real="$(xcrun --find git 2>/dev/null || true)"
+  [ -n "$real" ] && [ -x "$real" ] || return 0
+  tools="$(pwd)/.tools/usr"
+  mkdir -p "$tools/bin" "$tools/libexec"
+  cp "$real" "$tools/bin/git"
+  cp -R "$(dirname "$real")/../libexec/git-core" "$tools/libexec/"
+  printf '#!/usr/bin/env bash\nexec "%s/bin/git" "$@"\n' "$tools" >bin/git
+  chmod +x bin/git
 }
 
 fix_commits() {

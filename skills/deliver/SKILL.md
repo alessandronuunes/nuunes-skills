@@ -66,7 +66,7 @@ The owner asks this every time, so answer it explicitly:
 - An overnight supervisor runs on **Sonnet**. **Fable** almost never.
 - **One session per batch**, when the job has more than one (rules, "Session length").
 
-Expensive judgment does not depend on the session model. It lives in the agents pinned to Opus (`blind-reviewer` and the repo's judgment audits). Agent models are fixed in their frontmatter: never pass `model` on an Agent call. The plugin's `agent-model-guard` hook refuses a model above the pin of a pinned agent; with the skill copied by hand, or for agents started inside `Workflow` scripts, nothing refuses it, and the rule is yours to keep. The full role table is in [references/models.md](references/models.md).
+Expensive judgment does not depend on the session model. It lives in the agents pinned to Opus (`blind-reviewer` and the repo's judgment audits). Agent models are fixed in their frontmatter: never pass `model` on an Agent call. That holds even when the owner asks for a stronger model for one agent: do not pass it, and say in the report that the pin stands. The plugin's `agent-model-guard` hook refuses a model above the pin of a pinned agent; with the skill copied by hand, or for agents started inside `Workflow` scripts, nothing refuses it, and the rule is yours to keep. The full role table is in [references/models.md](references/models.md).
 
 ### 3. Read the repo profile
 
