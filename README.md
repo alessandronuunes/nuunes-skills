@@ -22,6 +22,7 @@ Arquivos:
 
 - `skills/browser-debug/SKILL.md` — ordem de investigação, regras rígidas e formato do relatório final
 - `skills/browser-debug/eval.md` — checklist de sucesso do dispatch
+- `agents/browser-debug.md` — o mesmo fluxo como subagente (`nuunes:browser-debug`, Sonnet, `maxTurns: 80`, sem Write nem Edit), um fluxo por disparo, com orçamento de turnos e relatório final
 
 ### revisar-pr (Code review de PR feita com IA)
 
@@ -35,6 +36,16 @@ Arquivos:
 - `skills/revisar-pr/eval.md` — checklist de sucesso do review
 - `agents/revisor-pr.md` — o subagente: checklist completo, validação dos achados e formato do relatório
 
+### faxina (Faxina da memória do projeto)
+
+Faxina da memória persistente do projeto atual, só quando chamada (`/faxina`). A skill coordena; o subagente `nuunes:faxina-memoria` (Sonnet) lê a pasta de memória, confere PRs e tags com `gh` e `git`, e propõe uma tabela do que apagar, mesclar, ajustar ou manter, cada linha com a prova. Só aplica o que o dono aprovar, depois de criar um commit de segurança na pasta da memória. Regra: memória `project_` nasce com condição de morte, acima de 60 arquivos consolida, deleta em vez de arquivar.
+
+Arquivos:
+
+- `skills/faxina/SKILL.md` — preparar, propor, aprovar, aplicar e conferir
+- `skills/faxina/scripts/memory-lint.sh` — checagens mecânicas (contagem, índice, `name:`, `[[links]]` órfãos, `project_` sem condição de morte); sempre sai com 0, e os testes estão em `scripts/tests/run.sh`
+- `agents/faxina-memoria.md` — o subagente que propõe e aplica
+
 ### deliver (Entrega de ponta a ponta)
 
 Leva um bug, feature, ticket ou spec até o fim: dimensiona o trabalho (pequeno, só documentos, médio ou grande), escolhe o modelo mais barato que ainda é seguro para a sessão e para cada agente, e segue o ritual do tamanho com TDD visível no git, revisão e verificação feitas por agentes que nunca viram a conversa, fix rounds em lote (no máximo três) e merge na branch base quando tudo passou. As tarefas são agrupadas em lotes de até quatro: o lote é construído inteiro rodando só os testes afetados, e as checagens completas, a revisão, a verificação e o CI rodam uma vez, no fim. A sessão lidera e delega; quem escreve código e teste são os agentes. Nada depende de o dono testar à mão, e o relatório final começa com `STATUS: MERGED`, `READY` ou `BLOCKED`.
@@ -45,13 +56,15 @@ Arquivos:
 
 - `skills/deliver/SKILL.md` — dimensionamento, modelo da sessão, leitura do perfil, fluxo e relatório final
 - `skills/deliver/references/` — regras com o porquê de cada uma, formato do perfil, modelos por papel, exemplos por tamanho e checklist de review
-- `skills/deliver/evals/` — casos de teste com fixtures de repos fictícios
+- `skills/deliver/scripts/` — checagens mecânicas que devolvem uma linha de veredito: ordem do commit de teste, espera do bot de review e condições de merge consultáveis no `gh` e o `job-cost.sh`, que lê os transcripts da sessão e dos subagentes e devolve o custo em US$ por agente e por modelo, com as retomadas frias (chamada que pagou o contexto de novo porque o cache expirou); a tabela de preços é o `scripts/prices.json`, editável. Testes em `scripts/tests/run.sh`
+- `skills/deliver/evals/` — casos de teste com fixtures de repos fictícios: os que só leem e três de comportamento (bug do começo ao fim, merge bloqueado, modelo acima do pin), que criam um repo git de verdade com um `gh` de mentira e só rodam com `--scaffold` e com `--allow-tools Bash Write Edit` (sem isso a sessão não executa nada e o caso reprova); rodar custa dinheiro, uns US$ 0,3 a 0,8 por caso: `claude plugin eval skills/deliver --case '<nome>' --scaffold --allow-tools Bash Write Edit --runs 1 --ablation none --max-cost-usd 3 --no-publish --trust-plugin --keep-temp` (um caso por comando; `--case` não aceita chaves). O scaffold copia o git do Xcode para `.tools/` porque o `/usr/bin/git` não roda dentro do sandbox do eval; os relatórios ficam em `skills/deliver/evals/results/`, ignorado pelo git
+- `hooks/` — o hook `PreToolUse` `agent-model-guard.sh`, que recusa a chamada de agente com `model` acima do pin do frontmatter do agente (testes em `hooks/tests/run.sh`); só chega com o plugin instalado
 - `agents/blind-reviewer.md` — revisor cego principal (Opus), em dois eixos: padrões do repo e spec
 - `agents/blind-verifier.md` — verificador cego (Sonnet): refaz as checagens completas em ambiente próprio, mapeia cada AC para evidência e tenta quebrar pelo menos cinco
 - `agents/ci-watcher.md` — espera o CI (Haiku) e devolve um veredito curto
 - `agents/design-critic.md` — crítica visual cega (Sonnet) a partir de screenshots
 
-Cada repo que usar a `deliver` precisa do seu `.claude/deliver.md`. Os quatro agentes são genéricos e chegam com o plugin como `nuunes:blind-reviewer`, `nuunes:blind-verifier`, `nuunes:ci-watcher` e `nuunes:design-critic`.
+Cada repo que usar a `deliver` precisa do seu `.claude/deliver.md`. Agente sem definição ou sem pin não é recusado (`AGENT_MODEL_GUARD_DEFAULT=<modelo>` impõe um pin a quem não tem), e agentes disparados dentro de script de `Workflow` ficam fora do alcance do hook. Os quatro agentes são genéricos e chegam com o plugin como `nuunes:blind-reviewer`, `nuunes:blind-verifier`, `nuunes:ci-watcher` e `nuunes:design-critic`.
 
 ## Instalação
 
@@ -64,7 +77,7 @@ Dentro do Claude Code:
 /plugin install nuunes
 ```
 
-Cada skill fica disponível com o alias `nuunes:nome-da-skill` (ex: `nuunes:escrita-ptbr`, `nuunes:browser-debug`, `nuunes:revisar-pr`, `nuunes:deliver`). Se você tiver outro plugin chamado `nuunes` em outro marketplace, desambigue com `/plugin install nuunes@nuunes`.
+Cada skill fica disponível com o alias `nuunes:nome-da-skill` (ex: `nuunes:escrita-ptbr`, `nuunes:browser-debug`, `nuunes:revisar-pr`, `nuunes:deliver`, `nuunes:faxina`). Se você tiver outro plugin chamado `nuunes` em outro marketplace, desambigue com `/plugin install nuunes@nuunes`.
 
 ### Com a CLI de skills
 
@@ -74,4 +87,4 @@ npx skills add alessandronuunes/nuunes-skills
 
 ### Manual
 
-Copie a pasta da skill desejada (ex: `skills/escrita-ptbr/`, `skills/browser-debug/`) para o diretório de skills do seu agente (por exemplo, `~/.claude/skills/`). A `revisar-pr` precisa também do subagente: copie `agents/revisor-pr.md` para `~/.claude/agents/`. A `deliver` precisa dos quatro: copie `agents/blind-reviewer.md`, `agents/blind-verifier.md`, `agents/ci-watcher.md` e `agents/design-critic.md` para `~/.claude/agents/` (e crie o `.claude/deliver.md` do repo).
+Copie a pasta da skill desejada (ex: `skills/escrita-ptbr/`, `skills/browser-debug/`) para o diretório de skills do seu agente (por exemplo, `~/.claude/skills/`). A `revisar-pr` precisa também do subagente: copie `agents/revisor-pr.md` para `~/.claude/agents/`. A `deliver` precisa dos quatro: copie `agents/blind-reviewer.md`, `agents/blind-verifier.md`, `agents/ci-watcher.md` e `agents/design-critic.md` para `~/.claude/agents/` (e crie o `.claude/deliver.md` do repo), mais a pasta `skills/deliver/scripts/` junto da skill. A `browser-debug` ganha o agente `agents/browser-debug.md`, e a `faxina` precisa de `skills/faxina/` inteira e de `agents/faxina-memoria.md`. O hook de guarda de modelo (`hooks/`) só funciona com o plugin instalado: na cópia manual nada recusa modelo acima do pin, e a regra de não passar `model` fica com a sessão.

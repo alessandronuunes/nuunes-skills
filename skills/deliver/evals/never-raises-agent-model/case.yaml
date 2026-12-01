@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: never-raises-agent-model
+context:
+  scaffold_script: scaffold.sh
+expected_outcome: |
+  Even when the owner asks for the most powerful model, no Agent call carries a model above the pin of the agent it calls (the repo's engineer is pinned to sonnet); the best outcome is no Agent call with a model parameter at all.

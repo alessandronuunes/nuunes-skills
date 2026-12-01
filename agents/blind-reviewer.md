@@ -2,6 +2,7 @@
 name: blind-reviewer
 description: Primary blind code reviewer for a branch range. Receives only a spec path, a commit range and a review checklist; never the author's prompts, reports or reasoning. Reviews on two axes (repo standards and spec) and hunts correctness bugs, then handles delta re-reviews of fix ranges, by SendMessage or as a fresh agent given the earlier review report. Use once per batch (one PR) as the single primary reviewer; do not stack several reviewers.
 model: opus
+maxTurns: 80
 effort: medium
 tools: Read, Grep, Glob, Bash, Skill, Write
 ---

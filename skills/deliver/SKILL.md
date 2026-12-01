@@ -66,7 +66,7 @@ The owner asks this every time, so answer it explicitly:
 - An overnight supervisor runs on **Sonnet**. **Fable** almost never.
 - **One session per batch**, when the job has more than one (rules, "Session length").
 
-Expensive judgment does not depend on the session model. It lives in the agents pinned to Opus (`blind-reviewer` and the repo's judgment audits). Agent models are fixed in their frontmatter: never pass `model` on an Agent call. Where the repo has `.claude/hooks/agent-model-guard.sh`, the hook refuses a model above the pin; elsewhere nothing refuses it, and the rule is yours to keep. The full role table is in [references/models.md](references/models.md).
+Expensive judgment does not depend on the session model. It lives in the agents pinned to Opus (`blind-reviewer` and the repo's judgment audits). Agent models are fixed in their frontmatter: never pass `model` on an Agent call. That holds even when the owner asks for a stronger model for one agent: do not pass it, and say in the report that the pin stands. The plugin's `agent-model-guard` hook refuses a model above the pin of a pinned agent; with the skill copied by hand, or for agents started inside `Workflow` scripts, nothing refuses it, and the rule is yours to keep. The full role table is in [references/models.md](references/models.md).
 
 ### 3. Read the repo profile
 
@@ -74,7 +74,7 @@ Read `.claude/deliver.md` at the repo root. It answers, for this repo: the agent
 
 Without a profile, build one from the repo before any agent starts: list `.claude/agents/`, read `CLAUDE.md`, `.claude/settings.json`, `.claude/hooks/` and the git hooks, and ask the owner only what those leave unanswered (headless: write the assumption in the report). Save it as `.scratch/deliver-profile.md` and tell the owner it is ready to become `.claude/deliver.md`. The step is done when every field of the format has a value or an explicit "none". The Merge field of a profile you built is always "owner": the method you found goes in the report as a proposal, and only the owner writes it into `.claude/deliver.md`.
 
-A piece this skill expects may be missing in a repo (a generic agent in a manual install without the agent files, the model guard hook, an ignored `.scratch/`). The same reference says what to do for each.
+A piece this skill expects may be missing in a repo (a generic agent in a manual install without the agent files, the model guard hook that only the plugin install brings, an ignored `.scratch/`). The same reference says what to do for each.
 
 ### 4-7. Run it
 
@@ -90,6 +90,16 @@ Follow the rules in [references/rules.md](references/rules.md). They hold at eve
 - A branch with an open PR gets its CI from the `pull_request` event. Wait with `ci-watcher`, never by reading logs yourself.
 - Merge a PR only when all of rules, "Merge", holds, by the profile's merge method. Then start the next batch from the updated base branch.
 - A stack exists only while a PR waits for a merge that is not the session's. Retarget the next PR to the base branch after each merge.
+
+Three checks of those rules are scripts in `scripts/`, beside this file. Run them by absolute path and read the last line:
+
+| Script | Answers |
+|---|---|
+| `tdd-order.sh <base> <head>` | Does a test commit come before the code? |
+| `wait-bot.sh <pr> '<heading>' [minutes] [since]` | Did the review bot comment (after the push)? |
+| `merge-ready.sh before <pr> <sha> <base>`, `after <pr>` | Do merge conditions 1, 6, 7 and 8 hold for that SHA; did the merge land? |
+
+They need `gh`, `git` and `jq`. `bash scripts/tests/run.sh` tests them.
 
 Medium and large jobs get a per-job review checklist at `.scratch/review/REVIEW.md`. Template and sample rows: [references/review-checklist.md](references/review-checklist.md).
 
@@ -108,5 +118,7 @@ The job is finished when every task of it is merged, ready (the merge is the own
 - `STATUS: BLOCKED <reason>`: at least one task did not land. A PR that waits for a tag counts here: its task line reads `BLOCKED waits for <version>`, it stays a draft, and the session lands it after the tag exists.
 
 Below it, one line per task: its PR (the batch's), `MERGED`, `READY` or `BLOCKED`, and for a blocked one the finding or gate that stopped it and what it needs. Then what was not verified by a machine, with the risk of each item.
+
+Then run `scripts/job-cost.sh <session-id> --since <start of the job>` (the session's transcript; `--json` for data) and put its total in USD, the cost per model and the number of cold resumes with their rewritten tokens in the report. A cold resume is a call that paid for the context again because the cache had expired; it is the number that decides between resuming an agent and starting another.
 
 Then send the owner a short summary in Portuguese: what was merged, CI result, what the bot and reviewers found, what was not verified, and only the decisions that are really theirs (a blocker, a tag, a release).

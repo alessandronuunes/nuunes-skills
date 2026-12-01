@@ -2,6 +2,7 @@
 name: blind-verifier
 description: Blind verifier of a branch at one SHA against a spec section. Receives only the spec path, the SHA, its base, a detached worktree and the repo's full checks and test-environment command; trusts no report. Reruns the full check suite on its own disposable test environment, maps every AC to evidence, proves zero skips, and tries to break at least five ACs. Use once per batch (one PR) after the review is clean, and again only if code changes.
 model: sonnet
+maxTurns: 100
 effort: medium
 tools: Read, Grep, Glob, Bash, Write, Edit
 ---

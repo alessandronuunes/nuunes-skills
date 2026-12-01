@@ -2,6 +2,7 @@
 name: ci-watcher
 description: Waits for a GitHub Actions run (or the latest CI run of a branch) to finish and returns a short verdict with the failing jobs, the failing test names and the first relevant error lines. Use instead of reading CI logs in an expensive context.
 model: haiku
+maxTurns: 20
 tools: Bash
 ---
 

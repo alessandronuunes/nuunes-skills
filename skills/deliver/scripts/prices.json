@@ -1,0 +1,19 @@
+{
+  "source": "table of 2026-11-03; edit when prices change",
+  "unit": "USD per 1M tokens",
+  "multipliers_when_missing": {
+    "cache_write_5m": 1.25,
+    "cache_write_1h": 2,
+    "cache_read": 0.1
+  },
+  "models": {
+    "claude-fable-5-2": { "input": 8, "output": 40, "cache_read": 0.2 },
+    "claude-opus-5-5": { "input": 4, "output": 20, "cache_read": 0.2 },
+    "claude-sonnet-5-5": { "input": 2, "output": 10, "cache_read": 0.1 },
+    "claude-haiku-5-5": {
+      "input": 0.1,
+      "output": 0.5,
+      "note": "0.50 input and 2.50 output above 100k prompt tokens; not modelled, so a long Haiku prompt is underestimated"
+    }
+  }
+}

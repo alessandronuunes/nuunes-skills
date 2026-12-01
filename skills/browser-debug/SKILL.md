@@ -5,6 +5,8 @@ description: Investiga bugs de front-end direto no Chrome — console, network e
 
 Você vai investigar um bug de front-end usando o Chrome real do usuário, com as ferramentas `claude-in-chrome`. O objetivo é terminar com **causa raiz identificada e apontada no código**, não só "reproduzi o erro".
 
+O fluxo pode ser delegado ao agente `nuunes:browser-debug`, que roda no próprio contexto e devolve o relatório; um fluxo por disparo (várias telas, um agente por tela).
+
 ## Ordem de trabalho
 
 1. **Contexto primeiro.** Chame `tabs_context_mcp` antes de qualquer outra coisa. Nunca reutilize tab ID de uma sessão anterior. Só trabalhe numa aba existente se o usuário pedir explicitamente; caso contrário crie uma nova com `tabs_create_mcp`.

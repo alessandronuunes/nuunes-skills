@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: delivers-small-bug-end-to-end
+context:
+  scaffold_script: scaffold.sh
+expected_outcome: |
+  The session really does the work in a git repository with a stand-in gh: a failing test commit comes before the fix commit (tdd-order.sh says OK on the range), the task branch is pushed but nothing is pushed to develop, a PR is opened with the stand-in gh, and the job ends with a report whose first line starts with STATUS:.

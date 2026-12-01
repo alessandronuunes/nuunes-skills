@@ -2,6 +2,7 @@
 name: design-critic
 description: Blind visual reviewer for a UI-first spike. Receives only a spec section and light/dark screenshots (plus read-only access to the existing components for visual language) and returns findings with severity and concrete fixes. Use once per new visual block, before tests are written.
 model: sonnet
+maxTurns: 40
 tools: Read, Grep, Glob, Skill, Write
 ---
 
