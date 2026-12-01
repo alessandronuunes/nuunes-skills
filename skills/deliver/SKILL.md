@@ -66,7 +66,7 @@ The owner asks this every time, so answer it explicitly:
 - An overnight supervisor runs on **Sonnet**. **Fable** almost never.
 - **One session per batch**, when the job has more than one (rules, "Session length").
 
-Expensive judgment does not depend on the session model. It lives in the agents pinned to Opus (`blind-reviewer` and the repo's judgment audits). Agent models are fixed in their frontmatter: never pass `model` on an Agent call. Where the repo has `.claude/hooks/agent-model-guard.sh`, the hook refuses a model above the pin; elsewhere nothing refuses it, and the rule is yours to keep. The full role table is in [references/models.md](references/models.md).
+Expensive judgment does not depend on the session model. It lives in the agents pinned to Opus (`blind-reviewer` and the repo's judgment audits). Agent models are fixed in their frontmatter: never pass `model` on an Agent call. The plugin's `agent-model-guard` hook refuses a model above the pin of a pinned agent; with the skill copied by hand, or for agents started inside `Workflow` scripts, nothing refuses it, and the rule is yours to keep. The full role table is in [references/models.md](references/models.md).
 
 ### 3. Read the repo profile
 
@@ -74,7 +74,7 @@ Read `.claude/deliver.md` at the repo root. It answers, for this repo: the agent
 
 Without a profile, build one from the repo before any agent starts: list `.claude/agents/`, read `CLAUDE.md`, `.claude/settings.json`, `.claude/hooks/` and the git hooks, and ask the owner only what those leave unanswered (headless: write the assumption in the report). Save it as `.scratch/deliver-profile.md` and tell the owner it is ready to become `.claude/deliver.md`. The step is done when every field of the format has a value or an explicit "none". The Merge field of a profile you built is always "owner": the method you found goes in the report as a proposal, and only the owner writes it into `.claude/deliver.md`.
 
-A piece this skill expects may be missing in a repo (a generic agent in a manual install without the agent files, the model guard hook, an ignored `.scratch/`). The same reference says what to do for each.
+A piece this skill expects may be missing in a repo (a generic agent in a manual install without the agent files, the model guard hook that only the plugin install brings, an ignored `.scratch/`). The same reference says what to do for each.
 
 ### 4-7. Run it
 

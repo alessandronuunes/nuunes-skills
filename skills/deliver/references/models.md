@@ -1,6 +1,6 @@
 # Models per role
 
-Each agent's model is pinned in its frontmatter, so nobody chooses it per call. Never pass `model` on an Agent call. The four generic agents (`blind-reviewer`, `blind-verifier`, `ci-watcher`, `design-critic`) ship with this plugin already pinned as the table says. Where the repo has a hook such as `.claude/hooks/agent-model-guard.sh` (a repo may or may not have one), it refuses a model above the pin and allows one below it. Agents started inside `Workflow` scripts bypass the hook, so those scripts must not pass `model` either.
+Each agent's model is pinned in its frontmatter, so nobody chooses it per call. Never pass `model` on an Agent call. The four generic agents (`blind-reviewer`, `blind-verifier`, `ci-watcher`, `design-critic`) ship with this plugin already pinned as the table says. The plugin ships a `PreToolUse` hook (`hooks/agent-model-guard.sh`) that refuses a model above the pin of a pinned agent and allows one below it; an agent with no definition or no pin is allowed. Outside the plugin (a skill copied by hand) nothing refuses. Agents started inside `Workflow` scripts bypass the hook, so those scripts must not pass `model` either.
 
 Effort is pinned the same way (`effort:` in the frontmatter). Sonnet agents run at `medium`: without a pin they inherit the owner's setting, often `high`. Raise one role to `high` only after its work brought more findings than usual.
 
