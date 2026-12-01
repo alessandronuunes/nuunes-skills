@@ -91,6 +91,16 @@ Follow the rules in [references/rules.md](references/rules.md). They hold at eve
 - Merge a PR only when all of rules, "Merge", holds, by the profile's merge method. Then start the next batch from the updated base branch.
 - A stack exists only while a PR waits for a merge that is not the session's. Retarget the next PR to the base branch after each merge.
 
+Three checks of those rules are scripts in `scripts/`, beside this file. Run them by absolute path and read the last line:
+
+| Script | Answers |
+|---|---|
+| `tdd-order.sh <base> <head>` | Does a test commit come before the code? |
+| `wait-bot.sh <pr> '<heading>' [minutes] [since]` | Did the review bot comment (after the push)? |
+| `merge-ready.sh before <pr> <sha> <base>`, `after <pr>` | Do merge conditions 1, 6, 7 and 8 hold for that SHA; did the merge land? |
+
+They need `gh`, `git` and `jq`. `bash scripts/tests/run.sh` tests them.
+
 Medium and large jobs get a per-job review checklist at `.scratch/review/REVIEW.md`. Template and sample rows: [references/review-checklist.md](references/review-checklist.md).
 
 For one worked example of each size, see [references/examples.md](references/examples.md).

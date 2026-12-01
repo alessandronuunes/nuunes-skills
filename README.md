@@ -45,6 +45,7 @@ Arquivos:
 
 - `skills/deliver/SKILL.md` — dimensionamento, modelo da sessão, leitura do perfil, fluxo e relatório final
 - `skills/deliver/references/` — regras com o porquê de cada uma, formato do perfil, modelos por papel, exemplos por tamanho e checklist de review
+- `skills/deliver/scripts/` — checagens mecânicas que devolvem uma linha de veredito: ordem do commit de teste, espera do bot de review e condições de merge consultáveis no `gh` (com testes em `scripts/tests/run.sh`)
 - `skills/deliver/evals/` — casos de teste com fixtures de repos fictícios
 - `agents/blind-reviewer.md` — revisor cego principal (Opus), em dois eixos: padrões do repo e spec
 - `agents/blind-verifier.md` — verificador cego (Sonnet): refaz as checagens completas em ambiente próprio, mapeia cada AC para evidência e tenta quebrar pelo menos cinco
