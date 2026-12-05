@@ -1,6 +1,6 @@
 {
     "name": "nuunes",
-    "version": "1.8.0",
+    "version": "1.9.0",
     "description": "Coleção pessoal de skills para Claude Code: escrita em português brasileiro com voz humana, debug de front-end no navegador, code review de PR entrega de ponta a ponta com revisão cega (com hook de guarda de modelo e custo por entrega) e faxina da memória do projeto, entre outras.",
     "author": {
         "name": "Alessandro Nuunes",
