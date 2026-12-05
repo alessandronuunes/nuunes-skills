@@ -16,8 +16,10 @@ The owner used to type this at the start of each job. It now holds without being
 - **Verification never depends on the owner testing by hand.** Never ask the owner to try it. (Rules, "Tests".)
 - **The review is done by an agent that did not see the conversation**, and so is the verification. (Rules, "Briefing agents" and "Review and verification".)
 - **The session leads and mentors; the agents do the work.** It writes no production code and no tests. (Rules, "Briefing agents".)
-- **Build everything, test once.** The tasks of a job are grouped into batches. A batch is built whole, with only its own affected tests, and the full checks, the review, the verification and the CI run once, at its end. (Rules, "Batches".)
-- **Every task ends concluded.** The owner is not asked to approve a PR that passed: the session lands it by the method the profile records and starts the next batch. The job never stops at the first PR. (Rules, "Merge", which also says what stays with the owner.)
+- **One PR per job, reviewed batch by batch.** The tasks of a job are grouped into batches on one branch. Each batch is built whole, with only its own affected tests, and is reviewed locally by `blind-reviewer` before the next one starts. Nothing is pushed between batches: the gates, the draft PR, the verification and the CI run once, when the last batch is clean. Why: CI is slow, so a PR per batch makes the queue the longest step, and a review held for the end reads the whole job at once and comes back with a dozen rounds. (Rules, "Batches".)
+- **Every decision is closed before the first agent starts.** A spec with a decision still open is not a spec yet. (Rules, "Session length".)
+- **The mattpocock skills are part of the process, not an extra.** Each step names the one it runs on. ("Skills each step runs on", below.)
+- **Every task ends concluded.** The owner is not asked to approve a PR that passed: the session lands it by the method the profile records. (Rules, "Merge", which also says what stays with the owner.)
 
 ## Workflow
 
@@ -27,11 +29,27 @@ Copy this checklist into your notes and tick it as you go:
 - [ ] 1. Size the work and say the size and ritual in one line
 - [ ] 2. Check the session model; tell the owner if it should change
 - [ ] 3. Read the repo profile: agent per role, commands, gates before a push
-- [ ] 4. Group the tasks into batches, then build every task of the batch
-- [ ] 5. Once per batch: full checks, gates, draft PR, review, fix rounds (three at most), verification
-- [ ] 6. CI green, PR ready, merged into the base branch
-- [ ] 7. Next batch, until every task is merged, ready or blocked; then the report
+- [ ] 4. Close every open decision, then group the tasks into batches on one branch
+- [ ] 5. Per batch, locally: build its tasks, affected tests, blind review of the batch range, fix rounds (three at most). No push
+- [ ] 6. Once per job, after the last batch: full checks, squash the fixups, gates, draft PR, audits, verification alongside the CI
+- [ ] 7. CI green, PR ready, merged into the base branch; then the report
 ```
+
+## Skills each step runs on
+
+The process needs the `mattpocock-skills` plugin. Each step below runs on the skill named; an agent's brief names the skill it must load. When the plugin is missing, say so to the owner before starting, and do the step by hand only if the owner says to go on (profile, "When a piece is missing").
+
+| Step | Skill | When |
+|---|---|---|
+| Close the open decisions | `mattpocock-skills:grilling` | A spec or brief with any decision open, at any size |
+| Find the cause | `mattpocock-skills:diagnosing-bugs` | A bug whose cause is not reproduced yet |
+| Decide where a screen lives and what it shows | `mattpocock-skills:prototype` | A new screen or a screen that changes place, before batch 1 |
+| Write the spec and the tickets | `mattpocock-skills:to-spec`, `to-tickets` | No approved spec (owner-invoked) |
+| Shape ports and modules | `mattpocock-skills:codebase-design` | A `Plan` that creates a port, a module or a seam |
+| RED then GREEN | `mattpocock-skills:tdd` | Every tester and engineer brief |
+| PR body | `mattpocock-skills:pr` | Every PR |
+
+The repo's own skills (profile, "Brief notes") come on top of these, never in their place.
 
 ### 1. Size the work
 
@@ -42,15 +60,15 @@ Say the size, its ritual and, for a Large job, the batches to the owner in one l
 | Small | bug with a clear cause, 1-3 files, no migration, route, auth, SQL or customer data | One Sonnet engineer writes the failing test, commits it, then writes the fix. Draft PR, the review bot reviews, CI green, merge. No reviewer, verifier or audit agents. |
 | Documents | only prose: documents, ADRs, skills, READMEs. Not a hook, a workflow, a setting, a gate, an agent's permissions or anything a program runs | One engineer writes it, with no tester. Full checks once (a repo may test its documents), `blind-reviewer` once, CI, merge. No `blind-verifier`, no audits. |
 | Medium | cause unclear, a feature that fits one PR, touches a route, auth or SQL | `mattpocock-skills:diagnosing-bugs` first if the cause is unclear. Tester writes RED, engineer makes it GREEN (one agent does both when the change is mechanical: rules, "Briefing agents"). The security and data audits when the diff touches what they audit. `blind-reviewer`, then `blind-verifier`, before the PR leaves draft. Then merge. |
-| Large | several PRs, a migration, an architecture decision, an ambiguous spec, more than one repository | Spec and tickets first, or the approved spec as it is. `Plan` for ports and files, one lane per area of the repo, the tasks grouped into batches. A batch of more than about 10 files with no plan and no finished sibling to copy gets its own `Plan` first (rules, "Batches"). One PR per batch, with its audits, one review and one verification, merged when it passes so the next batch starts from the updated base. Optional overnight supervisor. |
+| Large | several batches, a migration, an architecture decision, an ambiguous spec, more than one repository | Spec and tickets first, or the approved spec as it is, with every decision closed. `Plan` for ports and files, one lane per area of the repo, the tasks grouped into batches. A batch of more than about 10 files with no plan and no finished sibling to copy gets its own `Plan` first (rules, "Batches"). One branch and one PR for the job: each batch gets its own local blind review and fix rounds, and the audits, the verification and the CI run once, at the end. A second PR exists only for what the rules say stays alone. Optional overnight supervisor. |
 
 The single agent in the Small ritual is a deliberate exception to a tester/engineer pair the repo's `CLAUDE.md` may ask for. TDD still holds because the RED commit comes before the fix. For a one-line fix, a pair only means loading the same context twice.
 
 A Small PR never leaves draft, and so never merges, with no review at all: when the repo has no review bot, or the bot stays silent (rules, "PR and CI"), `blind-reviewer` reviews the range.
 
-Each batch of a Large job runs the Medium ritual (Documents, when it is only prose) once, for all its tasks together. The job starts from its spec, and there are two ways in:
+Each batch of a Large job builds and reviews like a Medium one (Documents, when it is only prose), for all its tasks together; the verification and the CI wait for the last batch. The job starts from its spec, and there are two ways in:
 
-- **The spec or brief is already approved.** Use it as it is (numbering its criteria is not rewriting them). Read it whole, group its tasks into batches, and ask the owner only where it leaves a decision open, before the first agent starts. A list of PRs in the spec is a list of tasks: group it too, unless the spec says why a PR must land alone. Writing a second spec reopens what the owner already decided.
+- **The spec or brief is already approved.** Use it as it is (numbering its criteria is not rewriting them). Read it whole and group its tasks into batches. Where it leaves a decision open, including one marked with a suggested default, run `mattpocock-skills:grilling` with the owner until none is left, and write the answers beside the spec before the first agent starts. A list of PRs in the spec is a list of tasks: group it too, unless the spec says why a PR must land alone. Writing a second spec reopens what the owner already decided.
 - **No spec yet.** `mattpocock-skills:to-spec` and `to-tickets` are owner-invoked: only the owner can run them (`/mattpocock-skills:to-spec`). Ask for that, or write the spec and the tickets yourself as markdown in `.scratch/specs/` and get the owner's approval before any agent starts.
 
 When the job crosses two repositories (a library and its consumer), follow "Two repositories" in the rules.
@@ -80,15 +98,17 @@ A piece this skill expects may be missing in a repo (a generic agent in a manual
 
 Follow the rules in [references/rules.md](references/rules.md). They hold at every size; each one is there because skipping it once cost a PR or real money. The ones most often missed:
 
-- Agents run only the affected tests. The full checks run once per batch, never once per task.
+- Agents run only the affected tests. The full checks run once per job, never once per task or per batch.
+- A batch is not pushed. Its blind review runs on the local range, and the next batch starts only when that review has no high or medium finding open.
+- A screen has its place and its content approved (`mattpocock-skills:prototype`, the repo's persona skill) before its batch is built, never after.
 - Never resume an idle agent with a large context: start a fresh one with the findings.
 - The test commit comes before the fix it pins. Check the order before any review.
 - Know the gates before the first push. A repo hook may refuse `git push` or `gh pr create` until a gate has passed for the exact HEAD SHA, so the gate runs before the draft PR exists and again after every fix round. A refused push is answered by running the gate the profile names on the new HEAD.
-- The audits, `blind-reviewer` and the bot's wait go out together on the draft's SHA, then the deltas together; the verifier starts after the deltas, alongside the CI.
+- On the draft, the audits and the bot's wait go out together on its SHA, then the deltas together; the verifier starts after the deltas, alongside the CI.
 - Gather every finding of a round (review bot, audits, reviewer, verifier) into one fix prompt per lane. Only a high or medium finding or an unmet AC opens a round. At most three rounds, then that task is blocked, leaves the batch, and the job moves to the tasks that do not depend on it.
-- Open the PR as a draft, against the profile's base branch, when the whole batch is built and the gates passed. `gh pr ready` only at the end.
+- Open the PR as a draft, against the profile's base branch, when every batch is built and reviewed and the gates passed. `gh pr ready` only at the end.
 - A branch with an open PR gets its CI from the `pull_request` event. Wait with `ci-watcher`, never by reading logs yourself.
-- Merge a PR only when all of rules, "Merge", holds, by the profile's merge method. Then start the next batch from the updated base branch.
+- Merge a PR only when all of rules, "Merge", holds, by the profile's merge method.
 - A stack exists only while a PR waits for a merge that is not the session's. Retarget the next PR to the base branch after each merge.
 
 Three checks of those rules are scripts in `scripts/`, beside this file. Run them by absolute path and read the last line:

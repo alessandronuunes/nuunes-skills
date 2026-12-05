@@ -12,7 +12,7 @@
 - Setup, once per shell: `export PATH="$PWD/bin:$PATH"`
 - Test environment, per agent: none
 - Affected tests (inner loop): `bash tests/run.sh`
-- Full checks (end of batch, verifier and gate): `bash tests/run.sh`
+- Full checks (end of job, verifier and gate): `bash tests/run.sh`
 
 ## Git and PR
 
