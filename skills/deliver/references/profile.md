@@ -24,7 +24,7 @@ Every heading is present in every profile. A repo that lacks the thing writes "n
 - Setup, once per shell: <PATH export, toolchain; or none>
 - Test environment, per agent: <up command, down command; or none>
 - Affected tests (inner loop): <command>
-- Full checks (end of batch, verifier and gate): <commands, with the runner's parallel and quiet flags; the time they took when last measured>
+- Full checks (end of job, verifier and gate): <commands, with the runner's parallel and quiet flags; the time they took when last measured>
 - Slow tests kept out of the inner loop: <group or paths, and who runs them; or none>
 
 ## Git and PR
@@ -74,4 +74,5 @@ The roles table lists only the roles the repo has an agent for. `blind-reviewer`
 | `.scratch/` in `.gitignore` | Add `.scratch/` to `.git/info/exclude` (local, never committed). Commits already use an explicit pathspec. |
 | A test-environment command | Give each agent an up/down command or a per-worktree isolation (for example a database named after the worktree) in its brief, from the profile, else the one `CLAUDE.md` documents. If neither exists, run one testing agent at a time and say so in the report; a verifier with no environment marks every AC whose check needs a service as not met, never as met. |
 | The skill's `scripts/`, or `jq` | For `job-cost.sh`: say in the report that the cost was not measured. For the others, do the check by hand: `git log --reverse --format='%h %s' <base>..<head>` for the commit order, `gh pr view <n> --comments` for the bot, and `gh pr view <n> --json headRefOid,baseRefName,isDraft,reviewDecision,statusCheckRollup` before the merge and `--json state,mergeCommit` after it. |
-| A plugin skill (`mattpocock-skills:*`, `design:*`) | Do its step by hand. Diagnose to a reproducible cause, write the spec and tickets as markdown in `.scratch/specs/`, and write the PR body as what, why and how it was verified. |
+| The `mattpocock-skills` plugin | The process runs on it (SKILL.md, "Skills each step runs on"). Tell the owner it is missing and how to install it before the first agent starts; headless, or when the owner says to go on, do each step by hand and list in the report which ones ran without their skill. By hand: close the decisions in one table, diagnose to a reproducible cause, write the spec and tickets as markdown in `.scratch/specs/`, put RED before GREEN, and write the PR body as what, why and how it was verified. |
+| Another plugin skill (`design:*`) | Do its step by hand. |
