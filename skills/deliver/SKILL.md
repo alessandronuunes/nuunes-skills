@@ -31,7 +31,7 @@ Copy this checklist into your notes and tick it as you go:
 - [ ] 3. Read the repo profile: agent per role, commands, gates before a push
 - [ ] 4. Close every open decision, then group the tasks into batches on one branch
 - [ ] 5. Per batch, locally: build its tasks, affected tests, blind review of the batch range, fix rounds (three at most). No push
-- [ ] 6. Once per job, after the last batch: full checks, squash the fixups, gates, draft PR, audits, verification alongside the CI
+- [ ] 6. Once per job, after the last batch: affected tests and cheap gates, squash the fixups, gates, draft PR, audits, verification alongside the CI
 - [ ] 7. CI green, PR ready, merged into the base branch; then the report
 ```
 
@@ -58,7 +58,7 @@ Say the size, its ritual and, for a Large job, the batches to the owner in one l
 | Size | Signs | Ritual |
 |---|---|---|
 | Small | bug with a clear cause, 1-3 files, no migration, route, auth, SQL or customer data | One Sonnet engineer writes the failing test, commits it, then writes the fix. Draft PR, the review bot reviews, CI green, merge. No reviewer, verifier or audit agents. |
-| Documents | only prose: documents, ADRs, skills, READMEs. Not a hook, a workflow, a setting, a gate, an agent's permissions or anything a program runs | One engineer writes it, with no tester. Full checks once (a repo may test its documents), `blind-reviewer` once, CI, merge. No `blind-verifier`, no audits. |
+| Documents | only prose: documents, ADRs, skills, READMEs. Not a hook, a workflow, a setting, a gate, an agent's permissions or anything a program runs | One engineer writes it, with no tester. Affected tests and cheap gates once (a repo may test its documents), `blind-reviewer` once, CI, merge. No `blind-verifier`, no audits. |
 | Medium | cause unclear, a feature that fits one PR, touches a route, auth or SQL | `mattpocock-skills:diagnosing-bugs` first if the cause is unclear. Tester writes RED, engineer makes it GREEN (one agent does both when the change is mechanical: rules, "Briefing agents"). The security and data audits when the diff touches what they audit. `blind-reviewer`, then `blind-verifier`, before the PR leaves draft. Then merge. |
 | Large | several batches, a migration, an architecture decision, an ambiguous spec, more than one repository | Spec and tickets first, or the approved spec as it is, with every decision closed. `Plan` for ports and files, one lane per area of the repo, the tasks grouped into batches. A batch of more than about 10 files with no plan and no finished sibling to copy gets its own `Plan` first (rules, "Batches"). One branch and one PR for the job: each batch gets its own local blind review and fix rounds, and the audits, the verification and the CI run once, at the end. A second PR exists only for what the rules say stays alone. Optional overnight supervisor. |
 
@@ -98,7 +98,7 @@ A piece this skill expects may be missing in a repo (a generic agent in a manual
 
 Follow the rules in [references/rules.md](references/rules.md). They hold at every size; each one is there because skipping it once cost a PR or real money. The ones most often missed:
 
-- Agents run only the affected tests. The full checks run once per job, never once per task or per batch.
+- Agents run only the affected tests. Agents never run the full suite: it runs in CI, once per tree.
 - A batch is not pushed. Its blind review runs on the local range, and the next batch starts only when that review has no high or medium finding open.
 - A screen has its place and its content approved (`mattpocock-skills:prototype`, the repo's persona skill) before its batch is built, never after.
 - Never resume an idle agent with a large context: start a fresh one with the findings.
