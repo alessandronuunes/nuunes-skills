@@ -21,6 +21,7 @@ Return OWNER, with the question rewritten for the owner and your suggested defau
 - touches `main`, a release branch, a tag, a release or a deploy;
 - touches staging or production data, a backfill, or deletes or rewrites data that cannot be restored;
 - contradicts or changes an ADR, a decision record or a rule of `CLAUDE.md` or of the repo's delivery profile;
+- changes, drops or reinterprets an acceptance criterion of the approved spec;
 - changes a public contract, a price, a permission model, tenant isolation or what customer data is stored or shown;
 - is an approval the repo reserves for the owner (the look of a new screen, for one) or sits under the profile's "Never";
 - cannot be decided from what is in the repo: say what is missing.

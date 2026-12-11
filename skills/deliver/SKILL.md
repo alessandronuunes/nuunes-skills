@@ -98,7 +98,7 @@ A piece this skill expects may be missing in a repo (a generic agent in a manual
 
 Follow the rules in [references/rules.md](references/rules.md). They hold at every size; each one is there because skipping it once cost a PR or real money. The ones most often missed:
 
-- Agents run only the affected tests. Agents never run the full suite: it runs in CI, once per tree.
+- Agents run only the affected tests. Agents never run the full suite: CI runs it, once per tree. In a repo with no CI it runs once, on the final SHA, before the merge (rules, "Review and verification").
 - A batch is not pushed. Its blind review runs on the local range, and the next batch starts only when that review has no high or medium finding open.
 - A screen has its place and its content approved (`mattpocock-skills:prototype`, the repo's persona skill) before its batch is built, never after.
 - Never resume an idle agent with a large context: start a fresh one with the findings.
