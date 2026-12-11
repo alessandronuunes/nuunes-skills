@@ -12,6 +12,7 @@
 - Setup, once per shell: `export PATH="$PWD/bin:$PATH"`
 - Test environment, per agent: none
 - Affected tests (inner loop): `bash tests/run.sh`
+- Cheap gates (end of the job, by one engineer): `shellcheck bin/* tests/*.sh`
 - Full checks (no CI in this repo: run once on the final SHA, by the verifier, or by the engineer when the job has none): `bash tests/run.sh`
 
 ## Git and PR

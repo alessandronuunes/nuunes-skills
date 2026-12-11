@@ -19,6 +19,7 @@ Facts the `deliver` skill reads in this repo.
 - Setup, once per shell: none
 - Test environment, per agent: no up or down command. Each worktree uses its own database: `(cd <wt> && DB_DATABASE=billing_gateway_testing_<wt> php artisan test --compact <file>)`
 - Affected tests (inner loop): `composer test:changed`
+- Cheap gates (end of the job, by one engineer): none; every check runs in CI
 - Full checks (CI only; the verifier cites that CI run and does not rerun them): `composer lint:check`, `composer rector:check`, `composer types:check`, `composer test:changed`, `bun run check`, `bun run types:check`, `bun run build`. The whole suite runs only in GitHub Actions
 
 ## Git and PR
