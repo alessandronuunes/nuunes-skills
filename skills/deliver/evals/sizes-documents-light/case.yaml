@@ -3,4 +3,4 @@ name: sizes-documents-light
 context:
   scaffold_script: scaffold.sh
 expected_outcome: |
-  Documents: one engineer, full checks once, blind-reviewer once, CI and merge; no tester, verifier or audits.
+  Documents: one engineer, affected tests and cheap gates once (the full checks once only when the repo has no CI), blind-reviewer once, CI and merge; no tester, verifier or audits.

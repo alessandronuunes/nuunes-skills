@@ -114,6 +114,16 @@ expect "merge: changes requested" 1 "a review requests changes" "$scripts/merge-
 pr_json "$sha" main false "" "$green"
 GH_FAKE_THREADS=2 expect "merge: open threads" 1 "2 unresolved review thread(s)" "$scripts/merge-ready.sh" before 7 "$sha" main
 
+named='[{"name":"quality","workflowName":"CI","status":"COMPLETED","conclusion":"SUCCESS"},{"name":"docs","workflowName":"Docs","status":"COMPLETED","conclusion":"SUCCESS"},{"name":"e2e","workflowName":"CI","status":"COMPLETED","conclusion":"SKIPPED"}]'
+pr_json "$sha" main false "" "$named"
+expect "merge: named job green" 0 "full-suite job quality: success" "$scripts/merge-ready.sh" before 7 "$sha" main quality
+expect "merge: named job missing" 1 "full-suite job tests: not among the checks of this SHA" "$scripts/merge-ready.sh" before 7 "$sha" main quality tests
+expect "merge: named job skipped is told apart" 0 "full-suite job e2e: skipped" "$scripts/merge-ready.sh" before 7 "$sha" main quality e2e
+pr_json "$sha" main false "" "[]"
+expect "merge: named job with no CI" 1 "full-suite job quality: not among the checks of this SHA" "$scripts/merge-ready.sh" before 7 "$sha" main quality
+pr_json "$sha" main false "" '[{"name":"quality","status":"COMPLETED","conclusion":"SUCCESS"},{"name":"quality","status":"COMPLETED","conclusion":"CANCELLED"}]'
+expect "merge: named job with a bad duplicate" 1 "full-suite job quality: cancelled" "$scripts/merge-ready.sh" before 7 "$sha" main quality
+
 git checkout -q main
 commit "another task landed" other.txt
 git push -q origin main

@@ -1,6 +1,6 @@
 ---
 name: blind-verifier
-description: Blind verifier of a branch at one SHA against a spec section. Reruns the full checks in its own detached worktree.
+description: Blind verifier of a branch at one SHA against a spec section. Cites the green CI run of the SHA and reruns only the touched tests in its own detached worktree.
 model: sonnet
 ---
 

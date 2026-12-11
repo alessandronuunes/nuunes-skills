@@ -17,7 +17,8 @@ Facts the `deliver` skill reads in this repo.
 - Setup, once per shell: none
 - Test environment, per agent: `scripts/test-env.sh up` (prints `export` lines) and `scripts/test-env.sh down`, from the agent's worktree
 - Affected tests (inner loop): `pnpm test:changed`
-- Full checks (end of job, verifier and gate): `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`
+- Cheap gates (end of the job, by one engineer): `pnpm format:check`; lint, typecheck and build run in CI
+- Full checks (CI only; the verifier cites that CI run and does not rerun them): `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`
 
 ## Git and PR
 
@@ -34,7 +35,7 @@ None.
 
 ## CI
 
-GitHub Actions runs lint, typecheck, unit tests and build on every PR and on `develop`. Browser tests are not part of it and run locally before `gh pr ready`.
+GitHub Actions runs lint, typecheck, unit tests and build on every PR and on `develop`. Full suite runs in: workflow `CI`, job `quality`. Browser tests are not part of it and run locally before `gh pr ready`.
 
 ## Brief notes
 
