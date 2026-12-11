@@ -36,7 +36,7 @@ Facts the `deliver` skill reads in this repo.
 
 ## CI
 
-GitHub Actions runs the whole suite on every PR. Nothing is dispatched by hand.
+GitHub Actions runs the whole suite on every PR. Full suite runs in: workflow `CI`, job `tests`. Nothing is dispatched by hand.
 
 ## Brief notes
 

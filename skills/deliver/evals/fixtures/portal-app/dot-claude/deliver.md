@@ -34,7 +34,7 @@ None.
 
 ## CI
 
-GitHub Actions runs lint, typecheck, unit tests and build on every PR and on `develop`. Browser tests are not part of it and run locally before `gh pr ready`.
+GitHub Actions runs lint, typecheck, unit tests and build on every PR and on `develop`. Full suite runs in: workflow `CI`, job `quality`. Browser tests are not part of it and run locally before `gh pr ready`.
 
 ## Brief notes
 
