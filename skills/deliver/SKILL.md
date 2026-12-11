@@ -7,7 +7,7 @@ description: Delivers a bug fix, feature, ticket or spec to the end (reviewed by
 
 This is the process that shipped real PRs with blind review and without the owner testing by hand, after its cost was cut (measured on three PRs of one project, Opus had been 76% of the bill). It exists so that every session, in every repo, ships with the same safety at the lowest cost. The skill holds the process. Each repo's facts (which agent plays each role, its commands, its gates, how a PR lands) live in that repo's profile, `.claude/deliver.md`.
 
-Installed as the `nuunes` plugin, the skill is `nuunes:deliver` and its four generic agents are `nuunes:blind-reviewer`, `nuunes:blind-verifier`, `nuunes:ci-watcher` and `nuunes:design-critic`. Dispatch them by those names (`subagent_type`); in a manual install, where the agent files sit in `~/.claude/agents/`, the plain names are the ones. This text uses the plain names.
+Installed as the `nuunes` plugin, the skill is `nuunes:deliver` and its five generic agents are `nuunes:advisor`, `nuunes:blind-reviewer`, `nuunes:blind-verifier`, `nuunes:ci-watcher` and `nuunes:design-critic`. Dispatch them by those names (`subagent_type`); in a manual install, where the agent files sit in `~/.claude/agents/`, the plain names are the ones. This text uses the plain names.
 
 ## What the owner asks of every delivery
 
@@ -84,7 +84,7 @@ The owner asks this every time, so answer it explicitly:
 - An overnight supervisor runs on **Sonnet**. **Fable** almost never.
 - **One session per batch**, when the job has more than one (rules, "Session length").
 
-Expensive judgment does not depend on the session model. It lives in the agents pinned to Opus (`blind-reviewer` and the repo's judgment audits). Agent models are fixed in their frontmatter: never pass `model` on an Agent call. That holds even when the owner asks for a stronger model for one agent: do not pass it, and say in the report that the pin stands. The plugin's `agent-model-guard` hook refuses a model above the pin of a pinned agent; with the skill copied by hand, or for agents started inside `Workflow` scripts, nothing refuses it, and the rule is yours to keep. The full role table is in [references/models.md](references/models.md).
+Expensive judgment does not depend on the session model. It lives in the agents pinned to Opus (`advisor` for a decision open mid-job, `blind-reviewer` and the repo's judgment audits). Agent models are fixed in their frontmatter: never pass `model` on an Agent call. That holds even when the owner asks for a stronger model for one agent: do not pass it, and say in the report that the pin stands. The plugin's `agent-model-guard` hook refuses a model above the pin of a pinned agent; with the skill copied by hand, or for agents started inside `Workflow` scripts, nothing refuses it, and the rule is yours to keep. The full role table is in [references/models.md](references/models.md).
 
 ### 3. Read the repo profile
 

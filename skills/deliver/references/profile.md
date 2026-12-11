@@ -59,7 +59,7 @@ Optional line: `Known flaky tests: <test, issue>`.
 <What an agent must never do here: databases, servers, external systems, files.>
 ```
 
-The roles table lists only the roles the repo has an agent for. `blind-reviewer`, `blind-verifier`, `ci-watcher` and `design-critic` are the same everywhere and stay out of it.
+The roles table lists only the roles the repo has an agent for. `advisor`, `blind-reviewer`, `blind-verifier`, `ci-watcher` and `design-critic` are the same everywhere and stay out of it.
 
 ## When a piece is missing
 
@@ -68,7 +68,7 @@ The roles table lists only the roles the repo has an agent for. `blind-reviewer`
 | The profile | Build it from the repo (SKILL.md, step 3). |
 | The merge line, or a profile the session built | Merge is "owner" until the owner writes the line in `.claude/deliver.md`. The method the session found goes in the report as a proposal. |
 | An agent for a role (none in the repo) | `general-purpose`, with the repo's `CLAUDE.md` and the role's rules in the brief. It inherits the session model, so note it in the report. A repo with no agents at all (a small library) runs every role this way. |
-| `blind-reviewer`, `blind-verifier`, `ci-watcher` or `design-critic` | They ship with the `nuunes` plugin (as `nuunes:blind-reviewer` and so on). Outside the plugin they exist only if the owner copied the four files to `~/.claude/agents/` or to the repo's `.claude/agents/`. Without them: review with a fresh `general-purpose` given only the spec, the range and the checklist; verify with another one in a detached worktree running the affected tests and reading the CI run of the SHA; wait for CI with a foreground `gh run watch <id> --exit-status`. Say in the report that the review ran on the session model. |
+| `advisor`, `blind-reviewer`, `blind-verifier`, `ci-watcher` or `design-critic` | They ship with the `nuunes` plugin (as `nuunes:blind-reviewer` and so on). Outside the plugin they exist only if the owner copied the four files to `~/.claude/agents/` or to the repo's `.claude/agents/`. Without them: review with a fresh `general-purpose` given only the spec, the range and the checklist; verify with another one in a detached worktree running the affected tests and reading the CI run of the SHA; wait for CI with a foreground `gh run watch <id> --exit-status`. Say in the report that the review ran on the session model. |
 | `blind-verifier`'s commands | Its definition carries no repo's checks. Always put the profile's affected-tests and test-environment commands (and the Playwright command, when the profile asks for it) in its brief, and the SHA whose CI run it must cite. Without them it derives the touched packages and their tests from `CLAUDE.md` and the package scripts, says so in its report, and still never replaces a red or missing CI with a local full run. |
 | The model-guard hook (shipped by the plugin; missing in a manual install) | Nothing refuses an expensive model. Leave `model` off every Agent call and check each agent's frontmatter pin once; an agent with no pin inherits the session model. |
 | `.scratch/` in `.gitignore` | Add `.scratch/` to `.git/info/exclude` (local, never committed). Commits already use an explicit pathspec. |
