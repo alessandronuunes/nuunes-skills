@@ -1,7 +1,11 @@
 #!/usr/bin/env bash
 # The merge conditions of references/rules.md, "Merge", that are only a query
 # and a comparison. Run it from a checkout of the PR's repository.
-#   merge-ready.sh before <pr> <sha> <base>   conditions 1, 6, 7 and 8
+#   merge-ready.sh before <pr> <sha> <base> [job...]   conditions 1, 6, 7 and 8
+# Each job named after the base is a full-suite job of the profile's CI section:
+# it must be among the checks of the SHA and have ended success. A skipped one
+# passes and is printed as skipped, for the session to match with the path
+# filter or the CI cache that explains it.
 #   merge-ready.sh after <pr>                 the PR really is MERGED
 # Conditions 2 to 5 (review, verification, audits, gates) and unanswered human
 # comments are judgment and stay with the session.
@@ -9,7 +13,7 @@
 set -euo pipefail
 
 usage() {
-  echo "usage: merge-ready.sh before <pr> <sha> <base> | merge-ready.sh after <pr>" >&2
+  echo "usage: merge-ready.sh before <pr> <sha> <base> [job...] | merge-ready.sh after <pr>" >&2
   exit 2
 }
 
@@ -29,9 +33,10 @@ if [ "$mode" = after ]; then
   exit 1
 fi
 
-[ "$mode" = before ] && [ $# -eq 4 ] || usage
+[ "$mode" = before ] && [ $# -ge 4 ] || usage
 sha=$3
 base=$4
+shift 4
 failures=0
 
 line() {
@@ -70,6 +75,26 @@ elif [ "$pending" -gt 0 ]; then
   line FAIL 1 "CI: $pending of $total checks still pending"
 else
   line OK 1 "CI: $total checks green"
+fi
+
+if [ "$head_matches" -eq 1 ]; then
+  for job in "$@"; do
+    conclusions=$(jq -r --arg job "$job" '
+      [.statusCheckRollup[]? | select((.name // .context // "") == $job) |
+        (if (.status // "COMPLETED") != "COMPLETED" then "pending" else (.conclusion // .state // "") end)
+        | ascii_downcase | if . == "" or . == "expected" then "pending" else . end]
+      | unique | join(" ")' <<<"$json")
+    worst=$(tr ' ' '\n' <<<"$conclusions" | grep -vx -e success -e skipped | head -1 || true)
+    if [ -z "$conclusions" ]; then
+      line FAIL 1 "full-suite job $job: not among the checks of this SHA"
+    elif [ -n "$worst" ]; then
+      line FAIL 1 "full-suite job $job: $worst"
+    elif [ "$conclusions" = skipped ]; then
+      line OK 1 "full-suite job $job: skipped (match it with the path filter or the CI cache)"
+    else
+      line OK 1 "full-suite job $job: success"
+    fi
+  done
 fi
 
 if [ "$head_matches" -eq 1 ]; then

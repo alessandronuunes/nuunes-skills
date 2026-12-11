@@ -117,7 +117,7 @@ Three checks of those rules are scripts in `scripts/`, beside this file. Run the
 |---|---|
 | `tdd-order.sh <base> <head>` | Does a test commit come before the code? |
 | `wait-bot.sh <pr> '<heading>' [minutes] [since]` | Did the review bot comment (after the push)? |
-| `merge-ready.sh before <pr> <sha> <base>`, `after <pr>` | Do merge conditions 1, 6, 7 and 8 hold for that SHA; did the merge land? |
+| `merge-ready.sh before <pr> <sha> <base> [full-suite job...]`, `after <pr>` | Do merge conditions 1, 6, 7 and 8 hold for that SHA, each named job included; did the merge land? |
 
 They need `gh`, `git` and `jq`. `bash scripts/tests/run.sh` tests them.
 
