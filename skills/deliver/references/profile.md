@@ -24,7 +24,7 @@ Every heading is present in every profile. A repo that lacks the thing writes "n
 - Setup, once per shell: <PATH export, toolchain; or none>
 - Test environment, per agent: <up command, down command; or none>
 - Affected tests (inner loop): <command>
-- Full checks (CI only; the verifier cites that CI run and does not rerun them): <commands, with the runner's parallel and quiet flags; the time they took when last measured>
+- Full checks (CI only; the verifier cites that CI run and does not rerun them, except in a repo with no CI, where the verifier is the one full run): <commands, with the runner's parallel and quiet flags; the time they took when last measured>
 - Slow tests kept out of the inner loop: <group or paths, and who runs them; or none>
 
 ## Git and PR
